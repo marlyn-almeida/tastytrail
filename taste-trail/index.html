@@ -1,0 +1,144 @@
+/* =====================================================
+   DATA DE RESTAURANTES (MOCK)
+===================================================== */
+const restaurants = [
+  {
+    name: "Hornado Don Lucho",
+    zone: "Sangolquí",
+    desc: "Hornado tradicional con porciones grandes y sabor casero.",
+    points: 120
+  },
+  {
+    name: "Helados La Fría",
+    zone: "Conocoto",
+    desc: "Helados artesanales de temporada, ideales para rutas rápidas.",
+    points: 90
+  },
+  {
+    name: "Pizza Roma",
+    zone: "San Rafael",
+    desc: "Pizzas al horno con combos familiares y buen ambiente.",
+    points: 110
+  }
+];
+
+/* =====================================================
+   ELEMENTOS DEL DOM
+===================================================== */
+const grid = document.getElementById("cardsGrid");
+const searchInput = document.getElementById("searchInput");
+
+/* Modal */
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalClose = document.getElementById("modalClose");
+const modalSecondary = document.getElementById("modalSecondary");
+
+const modalTitle = document.getElementById("modalTitle");
+const modalSubtitle = document.getElementById("modalSubtitle");
+const modalDesc = document.getElementById("modalDesc");
+const modalPoints = document.getElementById("modalPoints");
+
+/* =====================================================
+   VALIDACIONES DE SEGURIDAD (IMPORTANTE)
+===================================================== */
+if (!modalBackdrop) {
+  console.error("❌ ERROR: modalBackdrop no existe en el HTML");
+}
+if (!modalClose) {
+  console.error("❌ ERROR: modalClose no existe en el HTML");
+}
+
+/* =====================================================
+   RENDER DE RESTAURANTES
+===================================================== */
+function renderRestaurants(list) {
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  list.forEach((r) => {
+    const card = document.createElement("div");
+    card.className = "restaurant-card card";
+
+    card.innerHTML = `
+      <h3>${r.name}</h3>
+      <p class="muted">${r.zone}</p>
+      <p>${r.desc}</p>
+      <strong>+${r.points} pts</strong>
+    `;
+
+    card.addEventListener("click", () => openModal(r));
+    grid.appendChild(card);
+  });
+}
+
+/* =====================================================
+   MODAL - ABRIR / CERRAR
+===================================================== */
+function openModal(restaurant) {
+  if (!modalBackdrop) return;
+
+  modalTitle.textContent = restaurant.name;
+  modalSubtitle.textContent = restaurant.zone;
+  modalDesc.textContent = restaurant.desc;
+  modalPoints.textContent = `+${restaurant.points} pts`;
+
+  modalBackdrop.removeAttribute("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal() {
+  if (!modalBackdrop) return;
+
+  modalBackdrop.setAttribute("hidden", "");
+  document.body.style.overflow = "";
+}
+
+/* =====================================================
+   EVENTOS DEL MODAL
+===================================================== */
+if (modalClose) {
+  modalClose.addEventListener("click", closeModal);
+}
+
+if (modalSecondary) {
+  modalSecondary.addEventListener("click", closeModal);
+}
+
+/* Cerrar al hacer click fuera */
+if (modalBackdrop) {
+  modalBackdrop.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) {
+      closeModal();
+    }
+  });
+}
+
+/* Cerrar con ESC */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeModal();
+  }
+});
+
+/* =====================================================
+   BUSCADOR
+===================================================== */
+if (searchInput) {
+  searchInput.addEventListener("input", (e) => {
+    const q = e.target.value.toLowerCase();
+    const filtered = restaurants.filter(r =>
+      r.name.toLowerCase().includes(q) ||
+      r.zone.toLowerCase().includes(q)
+    );
+    renderRestaurants(filtered);
+  });
+}
+
+/* =====================================================
+   INICIALIZACIÓN
+===================================================== */
+renderRestaurants(restaurants);
+
+/* 🔒 CIERRA EL MODAL SIEMPRE AL CARGAR */
+closeModal();
